@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f4f9;
+            color: #243047;
+        }
+
+        header {
+            background: #142b4a;
+            color: white;
+            padding: 25px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header p {
+            color: #cbd9eb;
+            margin-top: 8px;
+        }
+
+        .container {
+            width: 88%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .section-title {
+            color: #142b4a;
+            font-size: 21px;
+            margin-bottom: 18px;
+        }
+
+        .accounts {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .account-card, .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e1e7ef;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .account-card small {
+            color: #78869a;
+        }
+
+        .account-card h3 {
+            color: #1766b1;
+            font-size: 25px;
+            margin: 12px 0 8px;
+        }
+
+        .account-card p {
+            color: #64748b;
+        }
+
+        .panel {
+            margin-bottom: 25px;
+        }
+
+        .forms-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            color: #46556d;
+            margin: 15px 0 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dce7;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+        }
+
+        button {
+            background: #1766b1;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 17px;
+        }
+
+        button:hover {
+            background: #104e8b;
+        }
+
+        .balance-result {
+            display: none;
+            margin-top: 18px;
+            padding: 18px;
+            background: #edf5ff;
+            border-left: 4px solid #1766b1;
+            border-radius: 7px;
+        }
+
+        .balance-amount {
+            color: #1766b1;
+            font-size: 27px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 10px;
+        }
+
+        .success {
+            background: #e5f7ec;
+            color: #176b37;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #a32222;
+        }
+
+        .history-item {
+            padding: 14px 5px;
+            border-bottom: 1px solid #e8edf3;
+            color: #526176;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            color: #8490a2;
+            padding: 20px;
+        }
+
+        @media(max-width: 900px) {
+            .accounts {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .accounts, .forms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>BANKING MANAGEMENT SYSTEM</h1>
+        <p>Secure Banking | Account Management | Transactions</p>
+    </div>
+    <div>ATM BANKING</div>
+</header>
+
+<main class="container">
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Customer accounts -->
+    <h2 class="section-title">Customer Accounts</h2>
+
+    <div class="accounts">
+        {% for account_no, account in accounts.items() %}
+            <div class="account-card">
+                <small>SAVINGS ACCOUNT</small>
+                <h3>{{ account_no }}</h3>
+                <p>{{ account.name }}</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Balance enquiry -->
+    <section class="panel">
+        <h2 class="section-title">Balance Enquiry</h2>
+
+        <label for="balanceAccount">Select Account</label>
+
+        <select id="balanceAccount">
+            <option value="">Select account number</option>
+
+            {% for account_no, account in accounts.items() %}
+                <option value="{{ account_no }}">
+                    {{ account_no }} - {{ account.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="button" id="balanceButton">
+            Check Balance
+        </button>
+
+        <div class="balance-result" id="balanceResult">
+            <h3 id="balanceName"></h3>
+            <p>Available Balance</p>
+            <div class="balance-amount" id="balanceAmount"></div>
+        </div>
+    </section>
+
+    <!-- Deposit and withdrawal -->
+    <div class="forms-grid">
+
+        <section class="panel">
+            <h2 class="section-title">Deposit Money</h2>
+
+            <form action="{{ url_for('deposit') }}" method="POST">
+
+                <label>Account Number</label>
+
+                <select name="account_no" required>
+                    <option value="">Select account</option>
+
+                    {% for account_no, account in accounts.items() %}
+                        <option value="{{ account_no }}">
+                            {{ account_no }} - {{ account.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label>Amount (₹)</label>
+
+                <input type="number"
+                       name="amount"
+                       min="0.01"
+                       step="0.01"
+                       placeholder="Enter amount"
+                       required>
+
+                <button type="submit">Deposit Money</button>
+
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2 class="section-title">Withdraw Money</h2>
+
+            <form action="{{ url_for('withdraw') }}" method="POST">
+
+                <label>Account Number</label>
+
+                <select name="account_no" required>
+                    <option value="">Select account</option>
+
+                    {% for account_no, account in accounts.items() %}
+                        <option value="{{ account_no }}">
+                            {{ account_no }} - {{ account.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label>Amount (₹)</label>
+
+                <input type="number"
+                       name="amount"
+                       min="0.01"
+                       step="0.01"
+                       placeholder="Enter amount"
+                       required>
+
+                <button type="submit">Withdraw Money</button>
+
+            </form>
+        </section>
+
+    </div>
+
+    <!-- Fund transfer -->
+    <section class="panel">
+        <h2 class="section-title">Fund Transfer</h2>
+
+        <form action="{{ url_for('transfer') }}" method="POST">
+
+            <div class="forms-grid">
+
+                <div>
+                    <label>From Account</label>
+
+                    <select name="from_account" required>
+                        <option value="">Select sender</option>
+
+                        {% for account_no, account in accounts.items() %}
+                            <option value="{{ account_no }}">
+                                {{ account_no }} - {{ account.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>To Account</label>
+
+                    <select name="to_account" required>
+                        <option value="">Select receiver</option>
+
+                        {% for account_no, account in accounts.items() %}
+                            <option value="{{ account_no }}">
+                                {{ account_no }} - {{ account.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <label>Transfer Amount (₹)</label>
+
+            <input type="number"
+                   name="amount"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="Enter transfer amount"
+                   required>
+
+            <button type="submit">Transfer Money</button>
+
+        </form>
+    </section>
+
+    <!-- Transaction history -->
+    <section class="panel">
+        <h2 class="section-title">Transaction History</h2>
+
+        {% if history %}
+            {% for item in history %}
+                <div class="history-item">{{ item }}</div>
+            {% endfor %}
+        {% else %}
+            <p>No transactions available.</p>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer>
+    Banking Management System | Operating Systems Assignment
+</footer>
+
+<script>
+    document.getElementById("balanceButton")
+        .addEventListener("click", checkBalance);
+
+    async function checkBalance() {
+
+        const accountNo =
+            document.getElementById("balanceAccount").value;
+
+        const resultBox =
+            document.getElementById("balanceResult");
+
+        if (!accountNo) {
+            alert("Please select an account.");
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch("/balance/" + accountNo);
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                alert(data.error || "Balance enquiry failed.");
+                return;
+            }
+
+            document.getElementById("balanceName").textContent =
+                "Account " + data.account_no + " - " + data.name;
+
+            document.getElementById("balanceAmount").textContent =
+                "₹" + data.balance;
+
+            resultBox.style.display = "block";
+
+        } catch (error) {
+            alert("Cannot connect to the banking server.");
+        }
+    }
+</script>
+
+</body>
+</html>
